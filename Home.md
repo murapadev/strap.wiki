@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/murapadev/strap/workflows/CI/badge.svg)](https://github.com/murapadev/strap/actions)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![C](https://img.shields.io/badge/language-C-blue.svg)](https://en.wikipedia.org/wiki/C_(programming_language))
+[![C](https://img.shields.io/badge/language-C-blue.svg)](<https://en.wikipedia.org/wiki/C_(programming_language)>)
 
 A small, efficient C library providing missing utilities for safe and comfortable string manipulation and time helpers. Designed to be lightweight, portable, and easy to integrate into C projects.
 
@@ -57,17 +57,19 @@ We welcome contributions! Please see [CONTRIBUTING.md](https://github.com/murapa
 
 ## 🗺️ Roadmap
 
-### v0.1 (Current) ✅
-- [x] Core string and time utilities
-- [x] Cross-platform compatibility
-- [x] Comprehensive testing
-- [x] CI/CD pipeline
+### v0.3 (Current) ✅
 
-### v0.2 (Upcoming)
-- [ ] Performance optimizations
-- [ ] Additional string utilities
-- [ ] Enhanced error handling
-- [ ] Benchmark suite
+- [x] Extended locale-aware string helpers
+- [x] Optional arena allocator for transient strings
+- [x] Timezone-aware time utilities
+- [x] Unified error reporting system
+
+### v0.4 (Upcoming)
+
+- [ ] Additional performance optimizations
+- [ ] Extended string manipulation utilities
+- [ ] Cross-platform improvements
+- [ ] Enhanced documentation
 
 ## 📄 License
 

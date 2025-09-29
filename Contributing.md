@@ -23,6 +23,9 @@ make
 cd tests
 gcc -I.. -L.. -o test_strap test_strap.c -lstrap
 ./test_strap
+# Run benchmarks (optional)
+make bench
+./benchmarks/strap_bench
 ```
 
 ## Code Style

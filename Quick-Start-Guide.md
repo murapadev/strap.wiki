@@ -11,15 +11,18 @@
 ### Building from Source
 
 1. **Clone the repository:**
+
    ```bash
    git clone https://github.com/murapadev/strap.git
    cd strap
    ```
 
 2. **Build the library:**
+
    ```bash
    make
    ```
+
    This creates `libstrap.a` in the project directory.
 
 3. **Install system-wide (optional):**
@@ -33,6 +36,7 @@
 ### Integration into Your Project
 
 #### Method 1: System Installation
+
 If you installed STRAP system-wide:
 
 ```c
@@ -40,11 +44,13 @@ If you installed STRAP system-wide:
 ```
 
 Compile with:
+
 ```bash
 gcc -o myprogram myprogram.c -lstrap
 ```
 
 #### Method 2: Local Include
+
 If using STRAP locally in your project:
 
 ```c
@@ -52,6 +58,7 @@ If using STRAP locally in your project:
 ```
 
 Compile with:
+
 ```bash
 gcc -o myprogram myprogram.c -L/path/to/strap -lstrap
 ```
@@ -93,9 +100,36 @@ int main(void) {
 ```
 
 Compile and run:
+
 ```bash
 gcc -I. -L. -o hello_strap hello_strap.c -lstrap
 ./hello_strap
+```
+
+## Error Handling
+
+STRAP provides unified error reporting for all operations. When a function fails, it sets a thread-local error code that you can query:
+
+```c
+#include <stdio.h>
+#include "strap.h"
+
+int main(void) {
+    // This will fail and set an error
+    char *result = strtrim(NULL);
+    if (!result) {
+        // Get the error code and message
+        strap_error_t err = strap_last_error();
+        fprintf(stderr, "STRAP error: %s\n", strap_error_string(err));
+        return 1;
+    }
+
+    // Clear error state if needed
+    strap_clear_error();
+
+    free(result);
+    return 0;
+}
 ```
 
 ## Common Use Cases
@@ -175,6 +209,7 @@ gcc -I.. -L.. -o test_strap test_strap.c -lstrap
 ```
 
 You should see:
+
 ```
 strtrim tests passed
 strtrim_inplace tests passed
@@ -183,6 +218,17 @@ strjoin_va tests passed
 timeval tests passed
 All tests passed!
 ```
+
+### Running Benchmarks
+
+STRAP includes micro-benchmarks to test performance:
+
+```bash
+make bench
+./benchmarks/strap_bench
+```
+
+This will run performance tests for various string and time operations.
 
 ## Next Steps
 
@@ -195,14 +241,17 @@ All tests passed!
 ### Common Issues
 
 **"strap.h: No such file or directory"**
+
 - Make sure you're including the correct path
 - Verify the header file exists in your include path
 
 **"undefined reference to 'afgets'"**
+
 - Ensure you're linking with `-lstrap`
 - Check that `libstrap.a` is in your library path
 
 **Build fails on Windows**
+
 - Use MinGW or MSYS2 for Windows builds
 - The CI includes Windows build instructions
 
