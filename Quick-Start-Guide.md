@@ -25,6 +25,16 @@
 
    This creates `libstrap.a` in the project directory.
 
+#### Windows (MSVC) with CMake
+
+From a Visual Studio Developer Command Prompt you can build and test via the helper script:
+
+```powershell
+scripts\build_windows_msvc.bat Release
+```
+
+To customise the generator or build type, edit `scripts/build_windows_msvc.bat` or invoke CMake manually (e.g. `cmake -S . -B build -G "Visual Studio 17 2022" -A x64`).
+
 3. **Install system-wide (optional):**
    ```bash
    sudo make install
@@ -252,8 +262,8 @@ This will run performance tests for various string and time operations.
 
 **Build fails on Windows**
 
-- Use MinGW or MSYS2 for Windows builds
-- The CI includes Windows build instructions
+- Run `scripts\build_windows_msvc.bat` from a Visual Studio Developer Command Prompt to configure and build with MSVC
+- Ensure CMake is available on your PATH; alternatively use MinGW/MSYS2 toolchains
 
 ### Getting Help
 

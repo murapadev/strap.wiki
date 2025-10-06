@@ -22,6 +22,12 @@ This directory contains practical examples demonstrating STRAP's capabilities.
 - **[Timezone-Aware Time Formatting](Examples#timezone-aware-time-formatting)** - Working with timezones and ISO 8601
 - **[Advanced String Replacement](Examples#advanced-string-replacement)** - Template processing and text transformation
 
+### Cookbook Highlights
+
+- The [[Cookbook]] page expands these examples with log enrichment, CSV wrangling, and templating pipelines.
+- SIMD hot-path profiling tips now accompany the cookbook recipes for trimming and joining.
+- Cross-platform build guidance lives in the Quick Start guide and README Windows sections.
+
 ## 1. Log File Parser
 
 ```c

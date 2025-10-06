@@ -49,6 +49,7 @@ int main(void) {
 - [[Quick Start Guide]] - Get up and running in minutes
 - [[API Reference]] - Detailed function documentation
 - [[Examples]] - Code examples and use cases
+- [[Cookbook]] - Practical recipes for logs, CSV wrangling, and templating
 - [[Contributing]] - How to contribute to STRAP
 
 ## 🤝 Contributing
@@ -66,10 +67,18 @@ We welcome contributions! Please see [CONTRIBUTING.md](https://github.com/murapa
 
 ### v0.4 (Upcoming)
 
-- [ ] Additional performance optimizations
-- [ ] Extended string manipulation utilities
-- [ ] Cross-platform improvements
-- [ ] Enhanced documentation
+- [x] Additional performance optimizations
+  - [x] SIMD-accelerated hot paths for `strtrim`/`strjoin`
+  - [x] Streaming-friendly buffering for `afgets` and file utilities (`strap_line_buffer_read`)
+- [x] Extended string manipulation utilities
+  - [x] High-level split helpers with delimiter limits and predicates (`strsplit_limit`, `strsplit_predicate`)
+  - [x] Case-insensitive comparison helpers (`strap_strcasecmp`, `strcaseeq`)
+- [x] Cross-platform improvements
+  - [x] Official Windows/MSVC build scripts and CI coverage
+  - [x] Locale/timezone shims for BSD and musl targets
+- [x] Enhanced documentation
+  - [x] Cookbook-style guides that solve real-world text processing tasks
+  - [x] API reference refresh with usage notes and complexity details
 
 ## 📄 License
 

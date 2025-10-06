@@ -28,12 +28,25 @@ make bench
 ./benchmarks/strap_bench
 ```
 
+For MSVC users, run `scripts\build_windows_msvc.bat` from a Visual Studio Developer Command Prompt to configure, build, and test via CMake.
+
 ## Code Style
 
 - Use consistent indentation (4 spaces)
 - Add comments for complex logic
 - Follow C99 standards where possible
 - Write clear, descriptive function and variable names
+
+## Roadmap Focus: v0.4
+
+We are actively seeking contributions that push the v0.4 milestone forward:
+
+- **Performance** — Extend SIMD coverage (e.g., arena helpers) and keep streaming benchmarks honest.
+- **String utilities** — Build on the split/case-insensitive helpers with arena variants or additional predicates.
+- **Cross-platform** — Maintain the new MSVC/CMake toolchain, contribute additional CI coverage, or port shims to further Unix variants.
+- **Documentation** — Grow the Cookbook with more recipes and keep API complexity notes up to date.
+
+Mention the focus area in your PR description or commit message (e.g., `[v0.4][perf]`) so maintainers can triage faster.
 
 ## Reporting Issues
 

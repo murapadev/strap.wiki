@@ -22,6 +22,10 @@
   - [Basic Examples](Examples#basic-examples)
   - [Advanced Use Cases](Examples#advanced-use-cases)
   - [Building Examples](Examples#building-examples)
+- [[Cookbook]]
+  - [Log Parsing](Cookbook#log-parsing-with-streaming-buffers)
+  - [CSV Wrangling](Cookbook#csv-wrangling-in-memory)
+  - [Timezone Formatting](Cookbook#timezone-aware-scheduling)
 
 ### Community
 - [[Contributing]]

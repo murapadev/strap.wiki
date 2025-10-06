@@ -67,6 +67,7 @@ Reads a complete line from the file stream, automatically handling memory alloca
 **Notes:**
 
 - Caller is responsible for freeing the returned buffer
+- Backed by `strap_line_buffer_read()` so repeated calls avoid realloc churn
 - Cross-platform compatible (uses `fgets` internally)
 
 **Example:**
@@ -80,6 +81,69 @@ if (line) {
 }
 fclose(fp);
 ```
+
+### `void strap_line_buffer_init(strap_line_buffer_t *buffer)`
+
+Initialises a reusable line buffer for streaming reads.
+
+**Parameters:**
+
+- `buffer` - Pointer to buffer state to initialise (must be non-NULL)
+
+**Notes:**
+
+- Sets the internal storage to empty without allocating memory yet.
+- Sets `STRAP_ERR_INVALID_ARGUMENT` if `buffer` is `NULL`.
+
+### `char *strap_line_buffer_read(FILE *f, strap_line_buffer_t *buffer)`
+
+Reads the next line into an existing buffer, reusing allocations across calls.
+
+**Parameters:**
+
+- `f` - File stream to read from (must be non-NULL)
+- `buffer` - Previously initialised line buffer (must be non-NULL)
+
+**Returns:**
+
+- Pointer to the internal buffer containing the line (without trailing newline)
+- `NULL` on EOF or error; inspect `strap_last_error()` for details
+
+**Notes:**
+
+- The returned pointer is owned by the buffer—do not `free()` it.
+- On EOF without data, returns `NULL` with `STRAP_OK`.
+- Automatically grows capacity for arbitrarily long lines.
+
+**Example:**
+
+```c
+strap_line_buffer_t buf;
+strap_line_buffer_init(&buf);
+
+FILE *fp = fopen("stream.log", "r");
+while (true) {
+    char *line = strap_line_buffer_read(fp, &buf);
+    if (!line)
+        break;
+    puts(line);
+}
+strap_line_buffer_free(&buf);
+fclose(fp);
+```
+
+### `void strap_line_buffer_free(strap_line_buffer_t *buffer)`
+
+Releases any heap storage held by a line buffer.
+
+**Parameters:**
+
+- `buffer` - Buffer to free (must be non-NULL)
+
+**Notes:**
+
+- Safe to call multiple times; leaves the buffer empty.
+- Sets `STRAP_ERR_INVALID_ARGUMENT` if `buffer` is `NULL`.
 
 ### `char *afread(FILE *f, size_t *out_len)`
 
@@ -130,6 +194,10 @@ Joins multiple strings with a separator.
 
 - Malloc-allocated buffer containing the joined string
 - `NULL` on memory allocation failure
+
+**Notes:**
+
+- Uses SIMD-assisted copy paths on SSE2-capable x86 systems, falling back automatically when unavailable.
 
 **Example:**
 
@@ -315,6 +383,128 @@ if (result == 0) {
 }
 ```
 
+### `int strap_strcasecmp(const char *a, const char *b)`
+
+Performs a portable, ASCII-only case-insensitive comparison.
+
+**Parameters:**
+
+- `a`, `b` - Strings to compare (must be non-NULL)
+
+**Returns:**
+
+- Negative value if `a < b`, 0 if equal, positive value if `a > b`
+
+**Notes:**
+
+- Only ASCII letters are folded; other bytes are compared verbatim.
+- Sets `STRAP_ERR_INVALID_ARGUMENT` if either argument is `NULL`.
+
+**Example:**
+
+```c
+if (strap_strcasecmp("Alpha", "alpha") == 0) {
+    puts("Match!");
+}
+```
+
+### `bool strcaseeq(const char *a, const char *b)`
+
+Checks two strings for equality ignoring ASCII case.
+
+**Parameters:**
+
+- `a`, `b` - Strings to compare (must be non-NULL)
+
+**Returns:**
+
+- `true` if equal ignoring case, `false` otherwise
+
+**Example:**
+
+```c
+if (strcaseeq("STRAP", "strap")) {
+    puts("Same string");
+}
+```
+
+### `char **strsplit_limit(const char *s, const char *delim, size_t max_splits, size_t *out_count)`
+
+Splits a string by a substring delimiter, with an optional cap on the number of splits.
+
+**Parameters:**
+
+- `s` - Source string (must be non-NULL)
+- `delim` - Delimiter substring (must be non-empty)
+- `max_splits` - Maximum number of splits (0 for unlimited)
+- `out_count` - Optional pointer that receives the number of tokens
+
+**Returns:**
+
+- NULL-terminated array of malloc-allocated tokens; free with `strsplit_free`
+- `NULL` on invalid arguments or allocation failure
+
+**Notes:**
+
+- Consecutive delimiters yield empty tokens (similar to `strsep`)
+- When `max_splits` is reached, the final element contains the unsplit remainder
+
+**Example:**
+
+```c
+size_t count = 0;
+char **parts = strsplit_limit("alpha,beta,gamma", ",", 1, &count);
+// parts[0] -> "alpha", parts[1] -> "beta,gamma"
+strsplit_free(parts);
+```
+
+### `char **strsplit_predicate(const char *s, strap_split_predicate_fn predicate, void *userdata, size_t max_splits, size_t *out_count)`
+
+Splits a string whenever `predicate` returns `true` for a character, coalescing consecutive matches.
+
+**Parameters:**
+
+- `s` - Source string (must be non-NULL)
+- `predicate` - Callback of type `bool (*)(unsigned char ch, void *userdata)`
+- `userdata` - Opaque pointer passed to each predicate invocation
+- `max_splits` - Maximum number of splits (0 for unlimited)
+- `out_count` - Optional pointer that receives the number of tokens
+
+**Returns:**
+
+- NULL-terminated array of malloc-allocated tokens; free with `strsplit_free`
+- `NULL` on invalid arguments or allocation failure
+
+**Example:**
+
+```c
+bool is_space(unsigned char ch, void *unused) {
+    (void)unused;
+    return ch == ' ' || ch == '\t';
+}
+
+size_t count = 0;
+char **words = strsplit_predicate(" one\t two three ", is_space, NULL, 0, &count);
+// Produces ["one", "two", "three"]
+strsplit_free(words);
+```
+
+### `void strsplit_free(char **tokens)`
+
+Releases the array returned by `strsplit_limit`/`strsplit_predicate`.
+
+**Parameters:**
+
+- `tokens` - NULL-terminated array to free (can be NULL)
+
+**Example:**
+
+```c
+char **parts = strsplit_limit("a,b", ",", 0, NULL);
+/* ... use parts ... */
+strsplit_free(parts);
+```
+
 ### `char *strtrim(const char *s)`
 
 Trims whitespace from both ends of a string.
@@ -332,6 +522,7 @@ Trims whitespace from both ends of a string.
 
 - Trims spaces, tabs, newlines, and carriage returns
 - Original string is not modified
+- Uses SIMD acceleration on SSE2-capable x86 systems with automatic fallback for other environments
 
 **Example:**
 
@@ -787,3 +978,64 @@ if (strap_time_parse_iso8601("2021-01-01T12:30:45+05:30", &t, &offset) == 0) {
     printf("Parsed time with offset %d minutes\n", offset);
 }
 ```
+
+### `int strap_time_local_offset(time_t when, int *offset_minutes)`
+
+Computes the local timezone offset (in minutes) for a given `time_t`.
+
+**Parameters:**
+
+- `when` - Epoch timestamp to evaluate
+- `offset_minutes` - Output pointer receiving the offset in minutes
+
+**Returns:**
+
+- 0 on success, -1 on invalid arguments or conversion failure
+
+**Notes:**
+
+- Uses `tm_gmtoff` when available (BSD, macOS, musl, glibc) and falls back to portable `mktime` shims elsewhere.
+- Result is bounded to the ±14 hour ISO 8601 range and always minute-aligned.
+
+**Example:**
+
+```c
+time_t now = time(NULL);
+int offset_minutes;
+if (strap_time_local_offset(now, &offset_minutes) == 0) {
+    printf("Local offset: %d minutes\n", offset_minutes);
+}
+```
+
+### `int strap_time_format_iso8601_local(struct timeval t, char *buf, size_t bufsize)`
+
+Formats a timestamp using the system's current timezone offset.
+
+**Parameters:**
+
+- `t` - Time value to format
+- `buf` - Destination buffer
+- `bufsize` - Size of destination buffer
+
+**Returns:**
+
+- 0 on success, -1 on error
+
+**Example:**
+
+```c
+struct timeval now = { time(NULL), 123456 };
+char iso[64];
+if (strap_time_format_iso8601_local(now, iso, sizeof(iso)) == 0) {
+    puts(iso);
+}
+```
+
+## Planned Additions (v0.4)
+
+### `strap_perf_result_t strap_profile_strjoin(const char **parts, size_t nparts, const char *sep)`
+
+Benchmarks representative workloads to surface SIMD and allocator regressions.
+
+- Will integrate with `make bench` and emit JSON snapshots for CI diffing.
+- Pairs with new streaming tests to validate `afgets` buffering tweaks.
