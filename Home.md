@@ -58,14 +58,14 @@ We welcome contributions! Please see [CONTRIBUTING.md](https://github.com/murapa
 
 ## 🗺️ Roadmap
 
-### v0.3 (Current) ✅
+### v0.3 
 
 - [x] Extended locale-aware string helpers
 - [x] Optional arena allocator for transient strings
 - [x] Timezone-aware time utilities
 - [x] Unified error reporting system
 
-### v0.4 (Upcoming)
+### v0.4 (Current) ✅
 
 - [x] Additional performance optimizations
   - [x] SIMD-accelerated hot paths for `strtrim`/`strjoin`
